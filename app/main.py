@@ -2,8 +2,9 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.chat import handle_chat
 from app.config import Settings, load_settings
-from app.schemas import Analysis, ChatRequest, ChatResponse, LLMInfo
+from app.schemas import ChatRequest, ChatResponse
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -29,17 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/chat", response_model=ChatResponse)
     def chat(request: ChatRequest) -> ChatResponse:
-        analysis = Analysis(
-            score=0,
-            risk_label="Low",
-            findings=[],
-            explanation=f"Stub reply. You sent {len(request.message)} characters.",
-        )
-        return ChatResponse(
-            reply=analysis.explanation,
-            analysis=analysis,
-            llm=LLMInfo(mode="demo", provider="none", notice="Stub: no analysis yet."),
-        )
+        return handle_chat(request.message, settings)
 
     return app
 
