@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ZeroGuard</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/app.css">
 </head>
 <body class="h-full bg-slate-950 font-sans text-slate-100">
-  <div class="mx-auto flex h-full max-w-3xl flex-col px-4">
-    <header class="flex items-center justify-between border-b border-slate-800 py-4">
+  <div class="mx-auto flex h-full max-w-3xl flex-col px-3 sm:px-4">
+    <header class="flex items-center justify-between gap-3 border-b border-slate-800 py-3 sm:py-4">
       <div>
         <h1 class="text-xl font-semibold">Zero<span class="text-emerald-400">Guard</span></h1>
-        <p class="text-sm text-slate-400">Paste a message, link or IP. I explain the risk.</p>
+        <p class="hidden text-sm text-slate-400 sm:block">Paste a message, link or IP. I explain the risk.</p>
       </div>
       <span id="health" class="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">Checking...</span>
     </header>
@@ -23,7 +23,7 @@
       <div id="samples" class="grid gap-2 sm:grid-cols-3"></div>
     </main>
 
-    <form id="chat-form" class="flex gap-2 border-t border-slate-800 py-4">
+    <form id="chat-form" class="flex gap-2 border-t border-slate-800 py-3 sm:py-4">
       <label for="message" class="sr-only">Message</label>
       <textarea id="message" rows="2" maxlength="4000" required
         placeholder="Paste something suspicious..."
