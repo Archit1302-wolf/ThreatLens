@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Thin dark scrollbar for the chat log */
+#log {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
