@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets: never commit these
+.env
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Frontend build tool (downloaded on Day 16)
+tailwindcss
+tailwindcss.exe
+
