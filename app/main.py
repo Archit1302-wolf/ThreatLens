@@ -1,10 +1,15 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.chat import handle_chat
 from app.config import Settings, load_settings
 from app.schemas import ChatRequest, ChatResponse
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,6 +37,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def chat(request: ChatRequest) -> ChatResponse:
         return handle_chat(request.message, settings)
 
+    @app.get("/", include_in_schema=False)
+    def index():
+        return FileResponse(STATIC_DIR / "index.html")
+
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     return app
 
 
