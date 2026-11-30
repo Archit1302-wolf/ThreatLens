@@ -4,7 +4,9 @@ from app.rules.base import finding, snippet
 
 CREDENTIALS = re.compile(
     r"\b(passwords?|passcode|otp|one[- ]time (?:password|code)|pin|cvv|login details|"
-    r"bank details|card (?:number|details)|aadhaar|net ?banking)\b",
+    r"bank details|card (?:number|details)|aadhaar|net ?banking|"
+    r"kyc(?: verification| details)?|account (?:details|information|info)|"
+    r"(?:your|personal) (?:details|information))\b",
     re.IGNORECASE,
 )
 REQUEST = re.compile(r"\b(send|share|enter|confirm|verify|provide|reply with|give|update|tell|type)\b", re.IGNORECASE)

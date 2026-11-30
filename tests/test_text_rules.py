@@ -10,6 +10,9 @@ from app.rules.text_rules import check_credentials, check_urgency
         "Reply with your password to keep the account.",
         "Kindly share your card number and CVV.",
         "Enter your net banking login details here.",
+        "Failure to update your details within 24 hours may result in account suspension.",
+        "Please verify your account information immediately.",
+        "Update KYC immediately to avoid suspension.",
     ],
 )
 def test_requests_are_high(text):
@@ -24,6 +27,7 @@ def test_requests_are_high(text):
         "Your OTP is 4821. Never share it with anyone.",
         "Your password was changed yesterday.",
         "Do not share your PIN with anyone, including bank staff.",
+        "Never share your KYC or account details with anyone.",
     ],
 )
 def test_mentions_and_warnings_are_low(text):
