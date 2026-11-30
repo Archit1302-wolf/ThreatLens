@@ -25,6 +25,19 @@ URGENCY = [
 ]
 URGENCY_RE = [re.compile(p, re.IGNORECASE) for p in URGENCY]
 WINDOW = 40  # characters to look back for a request verb
+PRIZE_LURE = re.compile(
+    r"\b(?:you(?:'ve| have)? won|won (?:a |an )?(?:prize|lottery|iphone|reward|cash|\$?\d[\d,]*k?)|"
+    r"claim (?:this|your|here|now|the prize|the reward)|lucky winner)\b",
+    re.IGNORECASE,
+)
+PAYMENT_REQUEST = re.compile(
+    r"\b(?:buy (?:\d+ )?(?:\w+ ){0,3}gift cards?|"
+    r"scan (?:the |this )?qr(?: code)?|"
+    r"(?:send|transfer|pay)(?: me)? (?:(?:rs\.?|inr|\$|usd)\s*)?\d[\d,]*k?\b(?:\s+\w+){0,3}\s+(?:amount|token|fee|rs|usd|rupees?|dollars?)|"
+    r"(?:send|transfer|pay) (?:rs\.?|inr|\$|usd)\s*\d[\d,]*k?\b|"
+    r"pay (?:a |the |(?:rs\.?|inr|\$|usd)\s*\d+ )?(?:\w+ ){0,2}fee)\b",
+    re.IGNORECASE,
+)
 
 
 def _is_requested(text: str, cred_start: int) -> bool:
@@ -99,3 +112,44 @@ def check_urgency(text: str) -> list:
             evidence,
         )
     ]
+
+
+def check_scam_patterns(text: str) -> list:
+    """Detect prize/reward lures, payment/QR/gift-card requests, and advance-fee combos."""
+    findings = []
+    prize = PRIZE_LURE.search(text)
+    payment = PAYMENT_REQUEST.search(text)
+    if prize:
+        findings.append(
+            finding(
+                "prize_lure",
+                "pattern",
+                "high",
+                "Promises a prize or reward",
+                "Scammers lure victims with unexpected winnings or rewards.",
+                snippet(text, prize.start(), prize.end()),
+            )
+        )
+    if payment:
+        findings.append(
+            finding(
+                "payment_request",
+                "pattern",
+                "high",
+                "Asks you to send money or pay a fee",
+                "Unsolicited requests to send money, tokens, gift cards, or scan a payment QR code are a common scam.",
+                snippet(text, payment.start(), payment.end()),
+            )
+        )
+    if prize and payment:
+        findings.append(
+            finding(
+                "advance_fee_scam",
+                "pattern",
+                "high",
+                "Advance-fee scam pattern",
+                "Asking you to pay, send tokens, or scan a QR code to claim a prize is a classic scam.",
+                f"{prize.group(0)} + {payment.group(0)}",
+            )
+        )
+    return findings

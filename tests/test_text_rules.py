@@ -1,6 +1,6 @@
 import pytest
 
-from app.rules.text_rules import check_credentials, check_urgency
+from app.rules.text_rules import check_credentials, check_scam_patterns, check_urgency
 
 
 @pytest.mark.parametrize(
@@ -53,3 +53,13 @@ def test_many_urgency_phrases_are_medium():
 
 def test_calm_text_has_no_urgency():
     assert check_urgency("See you at the library tomorrow.") == []
+
+
+def test_advance_fee_prize_and_payment_scam():
+    rules = {f.rule for f in check_scam_patterns("Hello you have won 10k. To claim this just scan the qr code and send me 5k token amount")}
+    assert rules == {"prize_lure", "payment_request", "advance_fee_scam"}
+
+
+def test_normal_send_or_win_messages_are_not_scam_patterns():
+    assert check_scam_patterns("Hey, can you send me the notes from today's lecture?") == []
+    assert check_scam_patterns("We won the cricket match today!") == []

@@ -67,3 +67,9 @@ def test_defanged_link_is_still_caught():
 def test_ip_inside_link_is_not_counted_twice():
     rules = [f.rule for f in analyze("http://8.8.8.8/x").findings]
     assert "ip_public" not in rules
+
+
+def test_advance_fee_scam_scores_critical():
+    result = analyze("Hello you have won 10k\nTo claim this just scan the qr code and send me 5k token amount")
+    assert result.risk_label == "Critical"
+    assert result.score >= 70
