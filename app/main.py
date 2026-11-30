@@ -34,8 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
 
     @app.post("/api/chat", response_model=ChatResponse)
-    def chat(request: ChatRequest) -> ChatResponse:
-        return handle_chat(request.message, settings)
+    async def chat(request: ChatRequest) -> ChatResponse:
+        return await handle_chat(request.message, settings)
 
     @app.get("/", include_in_schema=False)
     def index():
