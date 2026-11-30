@@ -20,4 +20,4 @@ def test_bad_number_uses_default(monkeypatch):
 def test_key_never_appears_in_repr():
     settings = Settings(llm_provider="gemini", llm_api_key="super-secret-value")
     assert "super-secret-value" not in repr(settings)
-    assert settings.model == "gemini-2.5-flash"
+    assert settings.model == "gemini-3.1-flash-lite"

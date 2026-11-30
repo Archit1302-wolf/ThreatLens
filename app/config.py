@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from dotenv import load_dotenv
 
 PROVIDERS = ("openai", "gemini", "demo")
-DEFAULT_MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-2.5-flash"}
+DEFAULT_MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-3.1-flash-lite"}
 DEFAULT_BASE_URLS = {
     "openai": "https://api.openai.com/v1",
     "gemini": "https://generativelanguage.googleapis.com/v1beta",

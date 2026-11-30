@@ -4,12 +4,12 @@ from app.rules.base import finding
 from app.rules.extract import extract_ips, extract_urls, refang
 from app.rules.ip_rules import check_ip
 from app.rules.secrets import find_secrets
-from app.rules.text_rules import check_credentials, check_urgency
+from app.rules.text_rules import check_credentials, check_scam_patterns, check_urgency
 from app.rules.url_rules import check_url
 from app.schemas import Analysis
 
 WEIGHTS = {"info": 0, "low": 7, "medium": 15, "high": 25}
-CAPS = {"url": 50, "ip": 15, "credential": 30, "urgency": 20, "secret": 50, "pattern": 25}
+CAPS = {"url": 50, "ip": 15, "credential": 30, "urgency": 20, "secret": 50, "pattern": 75}
 ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
 ADVICE = {
     "Low": "Nothing here looks like an attack. Stay normal-careful.",
@@ -73,11 +73,12 @@ def analyze(text: str) -> Analysis:
 
     findings.extend(check_credentials(clean))
     findings.extend(check_urgency(clean))
+    findings.extend(check_scam_patterns(clean))
     findings.extend(find_secrets(text))
 
     has_urgency = any(item.category == "urgency" for item in findings)
-    has_cred_request = any(item.rule == "credential_request" for item in findings)
-    if has_urgency and has_cred_request:
+    has_request = any(item.rule in ("credential_request", "payment_request") for item in findings)
+    if has_urgency and has_request:
         findings.append(
             finding(
                 "urgency_plus_request",
