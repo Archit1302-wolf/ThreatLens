@@ -40,7 +40,7 @@ def main() -> None:
     messages = load()
     print(f"{len(messages)} messages, flagged means score >= {THRESHOLD}\n")
     print(f"{'method':<15}{'detection':>10}{'false pos':>11}")
-    for name, flagger in (("keywords only", keyword_flag), ("ZeroGuard", rules_flag)):
+    for name, flagger in (("keywords only", keyword_flag), ("ThreatLens", rules_flag)):
         r = measure(flagger, messages)
         print(f"{name:<15}{r['detection']:>10.0%}{r['false_positive']:>11.0%}")
     result = measure(rules_flag, messages)

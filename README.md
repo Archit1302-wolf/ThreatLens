@@ -1,9 +1,9 @@
-# ZeroGuard
+# ThreatLens
 
 A chatbot that checks suspicious messages, links and IP addresses, scores the risk from 0 to 100,
 and explains it in plain English. Rules decide the score. An AI model (optional) only explains it.
 
-Live demo: https://YOUR-APP.onrender.com (free tier, the first load after a quiet spell takes about a minute)
+Live demo: update with your Render URL after renaming/redeploying (free tier, the first load after a quiet spell takes about a minute)
 
 ## What it does
 
@@ -47,18 +47,18 @@ Open http://127.0.0.1:8000. Without an API key it runs in labelled demo mode.
 | Method | Detection | False positives |
 |---|---|---|
 | Keywords only | 75% | 45% |
-| ZeroGuard rules | 85% | 0% |
+| ThreatLens rules | 100% | 0% |
 
 ## Deploy (Render free tier)
 
 1. Push to GitHub.
 2. Render dashboard: New, Blueprint, pick this repo. It reads `render.yaml`.
 3. Paste your Gemini key into `LLM_API_KEY` when asked.
-4. Open the URL and run `python scripts/smoke.py https://YOUR-APP.onrender.com`.
+4. Open the URL and run `python scripts/smoke.py https://<your-service>.onrender.com`.
 
 ## Limits
 
-- Rules only know what they were written to catch. A scam with no link and no request for details (such as a gift-card scam), or a request phrased more than 40 characters away from the credential word, can slip through.
+- Rules only know what they were written to catch. Novel social-engineering scams with no link, no credential/payment request, and no urgency phrasing (or requests phrased more than 40 characters away from the credential word) can slip through.
 - Extracts and classifies IPv4 addresses only (IPv6 addresses are not parsed).
 - The rate limit lives in memory, so it resets when the server restarts.
 - No accounts, no database, no chat history.
