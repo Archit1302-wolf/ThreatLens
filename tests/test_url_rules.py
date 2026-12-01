@@ -28,7 +28,7 @@ def test_suspicious_urls(url, expected):
     "url",
     [
         "https://www.google.com/search?q=zero+trust",
-        "https://github.com/archit/zeroguard",
+        "https://github.com/archit/threatlens",
         "https://www.paypal.com/signin",
         "python.org",
     ],

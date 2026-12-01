@@ -1,6 +1,6 @@
 # How I used AI on this project
 
-I built ZeroGuard by following a day-by-day plan. Where I used AI, it is below. Every line of code here
+I built ThreatLens by following a day-by-day plan. Where I used AI, it is below. Every line of code here
 I can explain; if you ask me about any file, I will walk you through it.
 
 | Day | What I asked or generated | What I changed or learned |
@@ -13,12 +13,12 @@ I can explain; if you ask me about any file, I will walk you through it.
 | 8 | Built `check_credentials` and `check_urgency` rules | Learned 40-char request windows and 15-char negation lookbacks for `"Never share"` |
 | 9 | Built Luhn check, secret masking, and reverse-order `redact()` | Learned why redacting from the end backwards preserves earlier match offsets |
 | 10 | Built `score_findings`, `risk_label`, `explain`, `analyze`, and `/api/chat` wiring | Learned how per-category caps stop one category from drowning out other signals |
-| 11 | Created the 40-message `eval/messages.json` set and `eval/run_eval.py` baseline | Measured ZeroGuard (85% detection, 0% FP) vs keywords-only (75% detection, 45% FP) |
+| 11 | Created the 40-message `eval/messages.json` set and `eval/run_eval.py` baseline | Measured ThreatLens (85% detection, 0% FP) vs keywords-only (75% detection, 45% FP) |
 | 12-16 | Built dark chat UI, safe DOM helpers (`textContent` only), risk card, sample prompts, and compiled Tailwind | Learned why `innerHTML` causes XSS and why Tailwind needs full class names |
 | 17-19 | Built async `httpx` LLM client, labelled demo fallback, CSP/security headers, rate limit, and safe 500s | Learned prompt-injection fencing (`<untrusted_input>`), header API auth, and sliding-window rate limits |
 | 20-21 | Added `render.yaml`, full `README.md` with measured metrics, and `scripts/smoke.py` | Verified local Render start command and external smoke checks before shipping |
 
 ## The AI inside the app
 
-ZeroGuard calls Gemini only to explain a score. The score comes from rules in `app/rules/`, which I wrote
+ThreatLens calls Gemini only to explain a score. The score comes from rules in `app/rules/`, which I wrote
 and tested. Secrets are removed before any text leaves the server. With no key it runs a labelled demo mode.

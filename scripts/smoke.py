@@ -1,4 +1,4 @@
-"""Check a running ZeroGuard from the outside. Run: python scripts/smoke.py https://your-app.onrender.com"""
+"""Check a running ThreatLens from the outside. Run: python scripts/smoke.py https://your-app.onrender.com"""
 import json
 import sys
 import urllib.request
@@ -25,7 +25,7 @@ def main(base: str) -> int:
     status, _, body = get(f"{base}/health")
     checks.append(("health is ok", status == 200 and json.loads(body)["status"] == "ok"))
     status, headers, body = get(f"{base}/")
-    checks.append(("home page loads", status == 200 and "ZeroGuard" in body))
+    checks.append(("home page loads", status == 200 and "ThreatLens" in body))
     checks.append(("CSP header present", "script-src 'self'" in headers.get("Content-Security-Policy", "")))
     status, data = post(f"{base}/api/chat", {"message": PHISH})
     checks.append(("phishing scored High or Critical", data["analysis"]["risk_label"] in ("High", "Critical")))
