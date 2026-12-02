@@ -3,35 +3,386 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ThreatLens</title>
+  <title>ThreatLens — Security Threat Analysis</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/app.css">
 </head>
-<body class="h-full bg-slate-950 font-sans text-slate-100">
-  <div class="mx-auto flex h-full max-w-3xl flex-col px-3 sm:px-4">
-    <header class="flex items-center justify-between gap-3 border-b border-slate-800 py-3 sm:py-4">
-      <div>
-        <h1 class="text-xl font-semibold">Threat<span class="text-emerald-400">Lens</span></h1>
-        <p class="hidden text-sm text-slate-400 sm:block">Paste a message, link or IP. I explain the risk.</p>
+<body class="tl-canvas-bg min-h-full bg-[#F8FAFC] font-sans text-[#0F172A] antialiased dark:bg-slate-950 dark:text-slate-100">
+  <div class="flex min-h-screen overflow-x-clip">
+    <!-- Mobile backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-950/40 backdrop-blur-[2px] transition-opacity lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar"
+      class="fixed inset-y-0 left-0 z-40 flex w-[264px] -translate-x-full flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 dark:border-slate-800/90 dark:bg-slate-900">
+      <!-- Brand Header -->
+      <div class="flex h-16 items-center justify-between border-b border-[#E2E8F0]/90 px-4 dark:border-slate-800/90">
+        <a href="#overview" id="brand-link" class="group flex items-center gap-3 rounded-xl px-1.5 py-1 transition-colors hover:bg-slate-50 focus:outline-none dark:hover:bg-slate-800/60">
+          <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm ring-1 ring-emerald-700/20" data-icon="shield-check" data-icon-size="h-[18px] w-[18px]"></span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-display text-[15px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-white">ThreatLens</span>
+              <span class="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-px font-mono text-[9px] font-semibold uppercase tracking-wider text-[#059669] dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-400">SEC</span>
+            </div>
+            <span class="block text-[11px] font-medium text-[#64748B] dark:text-slate-400">Threat Intelligence</span>
+          </div>
+        </a>
+        <button id="close-sidebar" type="button" aria-label="Close navigation"
+          class="btn-ghost h-8 w-8 p-0 lg:hidden">
+          <span data-icon="x" class="tl-icon"></span>
+        </button>
       </div>
-      <span id="health" class="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">Checking...</span>
-    </header>
 
-    <div id="banner" class="mt-3 hidden rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200"></div>
+      <!-- Navigation -->
+      <nav aria-label="Main navigation" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        <div>
+          <p class="px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#64748B]/90 dark:text-slate-400">Workspace</p>
+          <div class="mt-2 space-y-1">
+            <button type="button" data-nav="overview"
+              class="nav-item flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium">
+              <span data-icon="layout-dashboard" class="tl-icon shrink-0"></span>
+              <span>Overview</span>
+            </button>
+            <button type="button" data-nav="analyze"
+              class="nav-item flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium">
+              <span data-icon="search" class="tl-icon shrink-0"></span>
+              <span>Analyze</span>
+            </button>
+            <button type="button" data-nav="history"
+              class="nav-item flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium">
+              <span class="flex items-center gap-2.5">
+                <span data-icon="history" class="tl-icon shrink-0"></span>
+                <span>Recent Scans</span>
+              </span>
+              <span id="history-count" class="hidden rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#64748B] dark:bg-slate-800 dark:text-slate-300">0</span>
+            </button>
+          </div>
+        </div>
 
-    <main id="log" class="flex-1 space-y-4 overflow-y-auto py-4" aria-live="polite">
-      <div id="samples" class="grid gap-2 sm:grid-cols-3"></div>
-    </main>
+        <div>
+          <p class="px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#64748B]/90 dark:text-slate-400">Discover</p>
+          <div class="mt-2 space-y-1">
+            <button type="button" data-nav="learn"
+              class="nav-item flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium">
+              <span data-icon="book-open" class="tl-icon shrink-0"></span>
+              <span>Learn About Threats</span>
+            </button>
+            <button type="button" data-nav="how-it-works"
+              class="nav-item flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium">
+              <span data-icon="cpu" class="tl-icon shrink-0"></span>
+              <span>How It Works</span>
+            </button>
+          </div>
+        </div>
 
-    <form id="chat-form" class="flex gap-2 border-t border-slate-800 py-3 sm:py-4">
-      <label for="message" class="sr-only">Message</label>
-      <textarea id="message" rows="2" maxlength="4000" required
-        placeholder="Paste something suspicious..."
-        class="flex-1 resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none"></textarea>
-      <button id="send" type="submit"
-        class="rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50">Check</button>
-    </form>
+        <div>
+          <p class="px-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#64748B]/90 dark:text-slate-400">Preferences</p>
+          <div class="mt-2 space-y-1">
+            <button type="button" data-nav="settings"
+              class="nav-item flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium">
+              <span data-icon="settings" class="tl-icon shrink-0"></span>
+              <span>Settings</span>
+            </button>
+            <button type="button" id="sidebar-theme-toggle"
+              class="btn-ghost tl-theme-btn flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-[13.5px]">
+              <span class="flex items-center gap-2.5">
+                <span id="sidebar-theme-icon" data-icon="moon" class="tl-icon tl-theme-icon shrink-0"></span>
+                <span>Theme</span>
+              </span>
+              <span id="sidebar-theme-label" class="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#64748B] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Light</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Refined Sidebar Bottom Info & Session Card -->
+      <div class="space-y-3 border-t border-[#E2E8F0]/90 p-3.5 dark:border-slate-800/90">
+        <div class="rounded-xl border border-[#E2E8F0] bg-gradient-to-b from-[#F8FAFC] to-white p-3 shadow-xs dark:border-slate-800 dark:from-slate-950/80 dark:to-slate-900">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[#0F172A] dark:text-slate-100">
+              <span class="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-100/80 text-[#059669] dark:bg-emerald-950 dark:text-emerald-400" data-icon="lock" data-icon-size="h-3 w-3"></span>
+              <span>Text-Only Engine</span>
+            </div>
+            <span class="rounded-full bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#059669] dark:bg-emerald-950/70 dark:text-emerald-400">SAFE</span>
+          </div>
+          <p class="mt-1.5 text-[11.5px] leading-relaxed text-[#64748B] dark:text-slate-400">
+            Inputs are inspected safely as plain text. Destination links are never opened.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0]/80 bg-[#F8FAFC]/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/60">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white shadow-xs">TL</span>
+            <div class="min-w-0">
+              <p class="truncate text-xs font-semibold text-[#0F172A] dark:text-slate-100">Local Session</p>
+              <p id="sidebar-session-meta" class="truncate text-[11px] text-[#64748B] dark:text-slate-400">0 scans recorded</p>
+            </div>
+          </div>
+          <span class="h-2 w-2 shrink-0 rounded-full bg-[#16A34A]" title="Session active"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Top Navigation -->
+      <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#E2E8F0]/90 bg-white/85 px-4 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800/90 dark:bg-slate-900/85">
+        <div class="flex min-w-0 items-center gap-3">
+          <button id="open-sidebar" type="button" aria-label="Open navigation"
+            class="btn-secondary h-9 w-9 p-0 lg:hidden">
+            <span data-icon="menu" class="tl-icon"></span>
+          </button>
+          <div class="min-w-0">
+            <p id="breadcrumb" class="truncate text-[11.5px] font-medium text-[#64748B] dark:text-slate-400">Workspace / Overview</p>
+            <h2 id="topbar-title" class="truncate font-display text-[15px] font-semibold tracking-[-0.015em] text-[#0F172A] sm:text-base dark:text-white">Security Overview</h2>
+          </div>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <div id="health-pill"
+            class="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#0F172A] shadow-xs dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200">
+            <span id="health-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+            <span id="health-text" class="hidden sm:inline">Checking status...</span>
+            <span id="health-text-short" class="sm:hidden">Status</span>
+          </div>
+          <button id="help-btn" type="button" title="How ThreatLens Works" aria-label="How ThreatLens Works"
+            class="btn-secondary h-9 w-9 p-0 text-[#64748B] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white">
+            <span data-icon="help-circle" class="tl-icon"></span>
+          </button>
+          <button id="topbar-theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme"
+            class="btn-secondary tl-theme-btn h-9 w-9 p-0 text-[#64748B] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white">
+            <span id="topbar-theme-icon" data-icon="moon" class="tl-icon tl-theme-icon"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main id="main-content" class="mx-auto w-full max-w-[1040px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <!-- View: Overview / Analyze -->
+        <section id="view-workspace" class="tl-page-enter space-y-6">
+          <!-- Overview Hero Header -->
+          <div id="overview-header" class="flex flex-col gap-4 border-b border-[#E2E8F0]/70 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800/80">
+            <div>
+              <div class="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/15 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#059669] dark:border-emerald-500/25 dark:bg-emerald-950/50 dark:text-emerald-400">
+                <span data-icon="shield-check" data-icon-size="h-3 w-3"></span>
+                <span>Rule-Based Security Workspace</span>
+              </div>
+              <h1 class="mt-2.5 font-display text-2xl font-bold tracking-[-0.025em] text-[#0F172A] sm:text-[30px] sm:leading-tight dark:text-white">Security Overview</h1>
+              <p class="mt-1.5 text-[14.5px] leading-relaxed text-[#64748B] dark:text-slate-400">Stay informed. Identify suspicious activity. Make safer decisions.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="workspace-status"
+                class="inline-flex items-center gap-2 rounded-full border border-emerald-600/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#059669] shadow-xs dark:border-emerald-500/30 dark:bg-slate-900 dark:text-emerald-400">
+                <span id="workspace-status-dot" class="tl-status-halo h-2 w-2 rounded-full bg-[#059669] dark:bg-emerald-400"></span>
+                <span id="workspace-status-text">ThreatLens Operational</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Analysis Card -->
+          <div id="analyzer-card" class="tl-card-enter tl-stagger-1 tl-analyzer-card rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-hero sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-start gap-3.5">
+                <div class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-600/15 bg-emerald-50 text-[#059669] sm:flex dark:border-emerald-500/25 dark:bg-emerald-950/60 dark:text-emerald-400">
+                  <span data-icon="search" data-icon-size="h-5 w-5"></span>
+                </div>
+                <div>
+                  <h2 class="font-display text-[18px] font-semibold tracking-[-0.015em] text-[#0F172A] dark:text-white">Analyze a potential threat</h2>
+                  <p class="mt-0.5 text-sm text-[#64748B] dark:text-slate-400">Paste a suspicious message, URL or IP address to understand its risk.</p>
+                </div>
+              </div>
+
+              <!-- Segmented Control Tabs -->
+              <div role="tablist" aria-label="Input type"
+                class="tl-tablist inline-flex w-full shrink-0 rounded-xl border border-[#E2E8F0] bg-slate-100/80 p-1 sm:w-auto dark:border-slate-800 dark:bg-slate-950">
+                <span id="tab-indicator" aria-hidden="true" class="tl-tab-indicator"></span>
+                <button type="button" role="tab" aria-selected="true" data-tab="message"
+                  class="tab-btn relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium sm:flex-initial">
+                  <span data-icon="message-square" class="tl-icon"></span>
+                  <span>Message</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="url"
+                  class="tab-btn relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium sm:flex-initial">
+                  <span data-icon="link" class="tl-icon"></span>
+                  <span>URL</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="ip"
+                  class="tab-btn relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium sm:flex-initial">
+                  <span data-icon="server" class="tl-icon"></span>
+                  <span>IP Address</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="chat-form" class="mt-5 space-y-4">
+              <!-- Unified Editor Shell -->
+              <div class="tl-editor-shell overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 dark:border-slate-700/90 dark:bg-slate-950/90">
+                <label for="message" class="sr-only">Suspicious message, URL, or IP address</label>
+                <textarea id="message" rows="4" maxlength="4000" required
+                  placeholder="Paste an SMS, email, payment request, or suspicious text here..."
+                  class="w-full resize-y border-0 bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#64748B]/70 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"></textarea>
+
+                <!-- Editor Footer Metadata -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0]/75 bg-white/60 px-3.5 py-2 text-xs text-[#64748B] dark:border-slate-800/80 dark:bg-slate-900/50 dark:text-slate-400">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span data-icon="lock" data-icon-size="h-3.5 w-3.5" class="text-[#059669] dark:text-emerald-400"></span>
+                    <span>Analyzed safely as text — links are never visited</span>
+                  </span>
+                  <div class="flex items-center gap-2.5">
+                    <span class="hidden rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[10.5px] text-[#64748B] sm:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Enter ↵</span>
+                    <span id="char-counter" class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#64748B] dark:bg-slate-800 dark:text-slate-300">0 / 4000</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Actions & Samples Row -->
+              <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-medium text-[#64748B] dark:text-slate-400">Try sample:</span>
+                  <div id="samples" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="flex items-center justify-end gap-2.5">
+                  <button id="clear-input-btn" type="button"
+                    class="btn-secondary px-3.5 py-2 text-[13.5px] text-[#64748B] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white">
+                    <span data-icon="x" data-icon-size="h-3.5 w-3.5" class="tl-icon"></span>
+                    <span>Clear</span>
+                  </button>
+                  <button id="send" type="submit"
+                    class="btn-primary px-5 py-2 text-[13.5px]">
+                    <span id="send-icon" data-icon="search" class="tl-icon tl-search-icon"></span>
+                    <span id="send-label">Analyze</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Dynamic Loading / Error / Results Container -->
+          <div id="analysis-output" aria-live="polite" class="space-y-4"></div>
+
+          <!-- Supporting Capabilities Cards (Overview) -->
+          <div id="overview-info-cards" class="space-y-3">
+            <div class="flex items-center justify-between px-0.5">
+              <h2 class="font-display text-sm font-semibold tracking-tight text-[#0F172A] dark:text-white">What You Can Check</h2>
+              <span class="text-xs text-[#64748B] dark:text-slate-400">Select a category to jump into that mode</span>
+            </div>
+            <div class="grid gap-4 md:grid-cols-3">
+              <button type="button" data-pick-tab="message"
+                class="tl-card-enter tl-stagger-2 tl-interactive group rounded-[14px] border border-[#E2E8F0] bg-white p-5 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-600/35 hover:shadow-elevated dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/40">
+                <div class="flex items-center justify-between">
+                  <div class="tl-icon-badge tl-icon flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-600/15 bg-emerald-50 text-[#059669] dark:border-emerald-500/20 dark:bg-emerald-950/60 dark:text-emerald-400">
+                    <span data-icon="message-square"></span>
+                  </div>
+                  <span data-icon="arrow-right" data-icon-size="h-4 w-4" class="text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-[#059669] dark:text-slate-600 dark:group-hover:text-emerald-400"></span>
+                </div>
+                <h3 class="mt-4 font-display text-[15px] font-semibold text-[#0F172A] dark:text-white">Message Protection</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-[#64748B] dark:text-slate-400">
+                  Identify suspicious messages, phishing attempts and social engineering patterns.
+                </p>
+              </button>
+
+              <button type="button" data-pick-tab="url"
+                class="tl-card-enter tl-stagger-3 tl-interactive group rounded-[14px] border border-[#E2E8F0] bg-white p-5 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-600/35 hover:shadow-elevated dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/40">
+                <div class="flex items-center justify-between">
+                  <div class="tl-icon-badge tl-icon flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-600/15 bg-emerald-50 text-[#059669] dark:border-emerald-500/20 dark:bg-emerald-950/60 dark:text-emerald-400">
+                    <span data-icon="link"></span>
+                  </div>
+                  <span data-icon="arrow-right" data-icon-size="h-4 w-4" class="text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-[#059669] dark:text-slate-600 dark:group-hover:text-emerald-400"></span>
+                </div>
+                <h3 class="mt-4 font-display text-[15px] font-semibold text-[#0F172A] dark:text-white">URL Analysis</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-[#64748B] dark:text-slate-400">
+                  Detect suspicious domains and potentially dangerous URL patterns.
+                </p>
+              </button>
+
+              <button type="button" data-pick-tab="ip"
+                class="tl-card-enter tl-stagger-4 tl-interactive group rounded-[14px] border border-[#E2E8F0] bg-white p-5 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-600/35 hover:shadow-elevated dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/40">
+                <div class="flex items-center justify-between">
+                  <div class="tl-icon-badge tl-icon flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-600/15 bg-emerald-50 text-[#059669] dark:border-emerald-500/20 dark:bg-emerald-950/60 dark:text-emerald-400">
+                    <span data-icon="server"></span>
+                  </div>
+                  <span data-icon="arrow-right" data-icon-size="h-4 w-4" class="text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-[#059669] dark:text-slate-600 dark:group-hover:text-emerald-400"></span>
+                </div>
+                <h3 class="mt-4 font-display text-[15px] font-semibold text-[#0F172A] dark:text-white">IP Intelligence</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-[#64748B] dark:text-slate-400">
+                  Inspect IP addresses for available suspicious indicators.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact System Status & How It Works Summary Strip -->
+          <div id="overview-system-strip" class="grid gap-4 md:grid-cols-2">
+            <article class="tl-card-enter tl-stagger-4 rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-600/15 bg-emerald-50 text-[#059669] dark:border-emerald-500/25 dark:bg-emerald-950/60 dark:text-emerald-400" data-icon="activity" data-icon-size="h-4 w-4"></span>
+                  <h3 class="font-display text-sm font-semibold text-[#0F172A] dark:text-white">System Status</h3>
+                </div>
+                <span id="overview-engine-badge" class="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-medium text-[#64748B] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Checking...</span>
+              </div>
+              <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+                <div class="rounded-lg border border-[#E2E8F0]/80 bg-[#F8FAFC] px-3 py-2 dark:border-slate-800 dark:bg-slate-950/70">
+                  <p class="text-[11px] font-medium text-[#64748B] dark:text-slate-400">Scoring Engine</p>
+                  <p class="mt-0.5 text-xs font-semibold text-[#0F172A] dark:text-slate-100">Deterministic Rules</p>
+                </div>
+                <div class="rounded-lg border border-[#E2E8F0]/80 bg-[#F8FAFC] px-3 py-2 dark:border-slate-800 dark:bg-slate-950/70">
+                  <p class="text-[11px] font-medium text-[#64748B] dark:text-slate-400">Link Safety</p>
+                  <p class="mt-0.5 text-xs font-semibold text-[#059669] dark:text-emerald-400">Zero Outbound Fetch</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="tl-card-enter tl-stagger-5 rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-600/15 bg-emerald-50 text-[#059669] dark:border-emerald-500/25 dark:bg-emerald-950/60 dark:text-emerald-400" data-icon="cpu" data-icon-size="h-4 w-4"></span>
+                  <h3 class="font-display text-sm font-semibold text-[#0F172A] dark:text-white">How ThreatLens Works</h3>
+                </div>
+                <button type="button" id="overview-how-link" class="btn-ghost btn-ghost-accent px-2 py-1 text-xs font-semibold">
+                  <span>Details</span>
+                  <span data-icon="arrow-right" data-icon-size="h-3.5 w-3.5" class="tl-icon tl-arrow-icon"></span>
+                </button>
+              </div>
+              <ol class="mt-3.5 grid grid-cols-3 gap-2 text-xs">
+                <li class="rounded-lg border border-[#E2E8F0]/80 bg-[#F8FAFC] px-2.5 py-2 dark:border-slate-800 dark:bg-slate-950/70">
+                  <span class="font-mono text-[10px] font-semibold text-[#059669] dark:text-emerald-400">01</span>
+                  <p class="mt-0.5 font-medium text-[#0F172A] dark:text-slate-200">Redact Secrets</p>
+                </li>
+                <li class="rounded-lg border border-[#E2E8F0]/80 bg-[#F8FAFC] px-2.5 py-2 dark:border-slate-800 dark:bg-slate-950/70">
+                  <span class="font-mono text-[10px] font-semibold text-[#059669] dark:text-emerald-400">02</span>
+                  <p class="mt-0.5 font-medium text-[#0F172A] dark:text-slate-200">Score Rules</p>
+                </li>
+                <li class="rounded-lg border border-[#E2E8F0]/80 bg-[#F8FAFC] px-2.5 py-2 dark:border-slate-800 dark:bg-slate-950/70">
+                  <span class="font-mono text-[10px] font-semibold text-[#059669] dark:text-emerald-400">03</span>
+                  <p class="mt-0.5 font-medium text-[#0F172A] dark:text-slate-200">Explain Risk</p>
+                </li>
+              </ol>
+            </article>
+          </div>
+
+          <!-- Compact Recent Scans Preview on Overview -->
+          <div id="overview-recent"></div>
+        </section>
+
+        <!-- View: Recent Scans -->
+        <section id="view-history" class="hidden space-y-6"></section>
+
+        <!-- View: Learn About Threats -->
+        <section id="view-learn" class="hidden space-y-6"></section>
+
+        <!-- View: How It Works -->
+        <section id="view-how-it-works" class="hidden space-y-6"></section>
+
+        <!-- View: Settings -->
+        <section id="view-settings" class="hidden space-y-6"></section>
+      </main>
+    </div>
   </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite" class="pointer-events-none fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2 sm:bottom-6 sm:right-6"></div>
+
   <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

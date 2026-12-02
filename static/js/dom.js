@@ -1,11 +1,11 @@
-// Build elements without innerHTML, so pasted text can never become code.
+// Build DOM nodes safely with textContent, never innerHTML.
 export function el(tag, className = "", text = "") {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text) node.textContent = text;
+  if (text !== "" && text !== null && text !== undefined) node.textContent = String(text);
   return node;
 }
 
-export function scrollToBottom(container) {
-  container.scrollTop = container.scrollHeight;
+export function clear(node) {
+  node.replaceChildren();
 }
